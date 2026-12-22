@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Provador Raja Pura</title>
+<meta name="claude:search" content="Protótipo de um provador virtual para uma loja de roupa feita à mão: a cliente carrega uma foto de corpo inteiro e vê-se a vestir a peça, com comparação antes e depois. Ecrãs de peça, espelho para carregar a foto, espera e resultado com botão de compra. Cores terracota, dourado e castanho escuro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5E6D3,#1e120c);--ink:light-dark(#2C1810,#F5E6D3);--soft:light-dark(#6b5144,#cdb6a2);--terra:#D4532E;--gold:#C4956A;--card:light-dark(#fffaf3,#2a1a12);--line:light-dark(#e2cdb6,#4a3328)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,label.btn{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#2C1810;color:#F5E6D3;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-family:"Cormorant Garamond",serif;font-size:22px;font-weight:600}
+.top span{font-size:12px;background:var(--terra);color:#fff;padding:4px 10px;border-radius:99px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px 40px}
+.screen{display:none}.screen.on{display:block}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:99px;background:var(--terra);color:#fff;font-weight:700;font-size:17px;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.demo{font-size:12px;color:var(--soft);text-align:center;margin:10px 0 0}
+</style>
+<header class="top"><b>Raja Pura</b><span>Provador</span></header>
+
+<style>
+.prod img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:0 0 22px 22px}
+.prod h1{font-size:34px;margin:18px 0 4px}
+.prod .meta{color:var(--soft);margin:0 0 18px}
+.prod .row{display:grid;gap:10px}
+</style>
+<section class="screen on" id="s1"><div class="prod">
+  <img id="imgPeca" alt="A peça">
+  <div class="wrap">
+    <h1 id="nomePeca">Casaco de sari e pelo</h1>
+    <p class="meta">Peça única, feita à mão com sari indiano reciclado.</p>
+    <div class="row">
+      <button class="btn" data-go="s2">✦ Experimenta-o em ti</button>
+      <a class="btn alt" id="verLoja" href="https://rajapura.com">Ver na loja</a>
+    </div>
+    
+  </div>
+</div></section>
+
+<style>
+.mirror{margin:22px auto 18px;width:min(78vw,300px);aspect-ratio:3/4;border-radius:150px 150px 16px 16px;border:10px solid var(--gold);background:radial-gradient(circle at 50% 30%,#fff7ec,#e9d4bd 70%);display:grid;place-items:center;text-align:center;padding:24px;position:relative;overflow:hidden;color:#2C1810}
+.mirror p{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;line-height:1.2;margin:0}
+.mirror img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tips{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px;font-size:15px}
+.tips li::before{content:"✓ ";color:var(--terra);font-weight:700}
+.s2 h2{font-size:32px;text-align:center;margin-top:22px}
+.erro{color:#a3271a;text-align:center;font-weight:700;min-height:1.2em;margin:12px 0 0}
+.privacy{font-size:13px;color:var(--soft);text-align:center;margin:12px 0 0}
+.fin{position:absolute;width:1px;height:1px;opacity:0}
+</style>
+<section class="screen s2" id="s2"><div class="wrap">
+  <h2>Espelho meu…</h2>
+  <div class="mirror" id="mirror"><p>Mostra-te ao espelho.<br>Ele veste-te o casaco.</p></div>
+  <ul class="tips"><li>Corpo inteiro, de frente</li><li>Boa luz, sem contraluz</li><li>Roupa justa ajuda o resultado</li></ul>
+  <label class="btn" for="camara">Tirar foto agora</label>
+  <input type="file" id="camara" class="fin" accept="image/*" capture="environment">
+  <label class="btn alt" for="foto" style="margin-top:10px">Escolher da galeria</label>
+  <input type="file" id="foto" class="fin" accept="image/*">
+  <p class="erro" id="erro" role="alert"></p>
+  <p class="privacy">A tua foto serve só para esta prova e não fica guardada.</p>
+</div></section>
+
+<style>
+.s3{text-align:center;padding-top:60px}
+.needle{width:90px;height:90px;margin:0 auto 22px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--terra);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.s3 h2{font-size:30px}
+.s3 p{color:var(--soft);min-height:3em;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px}
+</style>
+<section class="screen s3" id="s3"><div class="wrap">
+  <div class="needle"></div>
+  <h2>A vestir-te…</h2>
+  <p id="frase"></p>
+</div></section>
+
+<style>
+.s4 h2{font-size:34px;margin:20px 0 6px;text-align:center}
+.s4 .sub{text-align:center;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;color:var(--terra);margin:0 0 14px}
+.cmp{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:3/4;background:#ccc;touch-action:pan-y}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .antes{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.cmp .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;background:#fff;transform:translateX(-50%)}
+.cmp .bar::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#fff;color:#2C1810;display:grid;place-items:center;font-weight:700}
+.cmp .tag{position:absolute;bottom:10px;font-size:12px;background:rgba(44,24,16,.75);color:#fff;padding:3px 9px;border-radius:99px}
+#range{width:100%;margin:10px 0 4px;accent-color:var(--terra)}
+.aviso{font-size:13px;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 16px}
+.s4 .row{display:grid;gap:10px}
+</style>
+<section class="screen s4" id="s4"><div class="wrap">
+  <h2>Fica-te bem.</h2>
+  <p class="sub">Veste a tua força.</p>
+  <div class="cmp" id="cmp">
+    <img id="imgDepois" alt="Resultado: a cliente com o casaco vestido">
+    <img class="antes" id="imgAntes" alt="A foto original da cliente">
+    <div class="bar"></div>
+    <span class="tag" style="left:10px">Antes</span><span class="tag" style="right:10px">Com o casaco</span>
+  </div>
+  <input type="range" id="range" min="0" max="100" value="50" aria-label="Comparar antes e depois">
+  <p class="aviso">Imagem ilustrativa criada por IA. Cada peça Raja Pura é única: o padrão real do sari pode variar um pouco e a imagem não mostra o tamanho. Dúvidas de tamanho? Fala connosco no WhatsApp.</p>
+  <div class="row">
+    <a class="btn" id="quero" href="https://rajapura.com">Quero esta peça</a>
+    <a class="btn alt" id="guardar" download="raja-pura-provador.jpg">Guardar a minha foto</a>
+    <button class="btn alt" data-go="s2" type="button">Experimentar com outra foto</button>
+  </div>
+  
+</div></section>
+
+<script>
+{
+const API="https://script.google.com/macros/s/AKfycbzCzqwCeJbIOiDYvvGqvDt_1WEMYLeYiR5SAL1NcarJ-0H2uLPtyVbWwBHx43PtJanzwg/exec";
+const q=new URLSearchParams(location.search);
+const PECA=q.get("img")||"https://cdn.shopify.com/s/files/1/0981/2561/1355/files/casaco-kali-07-01_800x.jpg?v=1796839867";
+const NOME=q.get("nome")||"Casaco Kali 07";
+const LOJA=q.get("url")||"https://rajapura.com";
+const $=i=>document.getElementById(i);
+$("imgPeca").src=PECA;$("nomePeca").textContent=NOME;$("verLoja").href=LOJA;$("quero").href=LOJA;
+let cli;try{cli=localStorage.getItem("rp_cli")||(Math.random().toString(36).slice(2));localStorage.setItem("rp_cli",cli)}catch{cli="anon"+Math.random().toString(36).slice(2,8)}
+let foto="";
+const go=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){$("erro").textContent="";go(b.dataset.go)}});
+const frases=["A escolher o fio certo…","A desdobrar o sari com cuidado…","A ajustar os ombros…","A acertar o comprimento das mangas…","Este sari já viajou muito. Está a pôr-se bonito.","Quase pronto. Respira fundo."];
+let ti;
+const espera=()=>{go("s3");let i=0;$("frase").textContent=frases[0];ti=setInterval(()=>{i=(i+1)%frases.length;$("frase").textContent=frases[i]},2600)};
+const reduzir=src=>new Promise(r=>{const im=new Image();im.onload=()=>{const m=1024,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.85))};im.src=src});
+const provar=async src=>{
+  foto=await reduzir(src);$("mirror").innerHTML=`<img alt="A tua foto" src="${foto}">`;
+  await new Promise(r=>setTimeout(r,600));espera();
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({foto,peca:PECA,nome:NOME,cliente:cli})});
+    const j=await r.json();clearInterval(ti);
+    if(!j.imagem){$("erro").textContent=j.erro||"Não foi possível fazer a prova.";go("s2");return}
+    $("imgDepois").src=j.imagem;$("imgAntes").src=foto;$("guardar").href=j.imagem;setX(50);go("s4");
+  }catch(e){clearInterval(ti);$("erro").textContent="Sem ligação. Tenta outra vez.";go("s2")}
+};
+for(const id of ["camara","foto"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>provar(r.result);r.readAsDataURL(f);e.target.value=""});
+const cmp=$("cmp"),rg=$("range");
+const setX=v=>{cmp.style.setProperty("--x",v+"%");rg.value=v};
+rg.addEventListener("input",()=>setX(rg.value));
+const drag=e=>{const r=cmp.getBoundingClientRect();setX(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)))};
+cmp.addEventListener("pointerdown",e=>{drag(e);cmp.setPointerCapture(e.pointerId)});
+cmp.addEventListener("pointermove",e=>{if(e.buttons)drag(e)});
+}
+</script>
+</body>
+</html>
