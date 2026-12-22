@@ -124,9 +124,9 @@ button,label.btn{font:inherit;cursor:pointer}
 {
 const API="https://script.google.com/macros/s/AKfycbzCzqwCeJbIOiDYvvGqvDt_1WEMYLeYiR5SAL1NcarJ-0H2uLPtyVbWwBHx43PtJanzwg/exec";
 const q=new URLSearchParams(location.search);
-const PECA=q.get("img")||"https://cdn.shopify.com/s/files/1/0981/2561/1355/files/casaco-kali-07-01_800x.jpg?v=1796839867";
-const NOME=q.get("nome")||"Casaco Kali 07";
-const LOJA=q.get("url")||"https://rajapura.com";
+const PECA=q.get("img")||"https://cdn.shopify.com/s/files/1/0981/2561/1355/files/casaco-mayara-05-1.jpg?v=1795109429";
+const NOME=q.get("nome")||"Casaco Mayara 05 Magenta";
+const LOJA=q.get("url")||"https://rajapura.com/products/casaco-mayara-05";
 const $=i=>document.getElementById(i);
 $("imgPeca").src=PECA;$("nomePeca").textContent=NOME;$("verLoja").href=LOJA;$("quero").href=LOJA;
 let cli;try{cli=localStorage.getItem("rp_cli")||(Math.random().toString(36).slice(2));localStorage.setItem("rp_cli",cli)}catch{cli="anon"+Math.random().toString(36).slice(2,8)}
