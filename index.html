@@ -131,6 +131,13 @@ const $=i=>document.getElementById(i);
 $("imgPeca").src=PECA;$("nomePeca").textContent=NOME;$("verLoja").href=LOJA;$("quero").href=LOJA;
 let cli;try{cli=localStorage.getItem("rp_cli")||(Math.random().toString(36).slice(2));localStorage.setItem("rp_cli",cli)}catch{cli="anon"+Math.random().toString(36).slice(2,8)}
 let foto="";
+// contador anónimo: só o tipo de evento, o nome da peça e se é a 1.ª vez neste aparelho
+let EQUIPA=q.get("equipa")==="1";try{if(EQUIPA)localStorage.setItem("rp_equipa","1");EQUIPA=EQUIPA||localStorage.getItem("rp_equipa")==="1"}catch{}
+const jaFez=t=>{try{return !!localStorage.getItem("rp_n_"+t)}catch{return true}};
+const marca=t=>{try{localStorage.setItem("rp_n_"+t,"1")}catch{}};
+const contar=t=>{if(EQUIPA)return;const nova=!jaFez(t);marca(t);try{fetch(API,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({evento:t,nova,nome:NOME})}).catch(()=>{})}catch{}};
+if(q.get("img"))contar("abriu");
+$("quero").addEventListener("click",()=>contar("quis"));
 const go=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));scrollTo(0,0)};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){$("erro").textContent="";go(b.dataset.go)}});
 const frases=["A escolher o fio certo…","A desdobrar o sari com cuidado…","A ajustar os ombros…","A acertar o comprimento das mangas…","Este sari já viajou muito. Está a pôr-se bonito.","Quase pronto. Respira fundo."];
@@ -141,10 +148,10 @@ const provar=async src=>{
   foto=await reduzir(src);$("mirror").innerHTML=`<img alt="A tua foto" src="${foto}">`;
   await new Promise(r=>setTimeout(r,600));espera();
   try{
-    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({foto,peca:PECA,nome:NOME,cliente:cli})});
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({foto,peca:PECA,nome:NOME,cliente:cli,nova:!jaFez("provou"),equipa:EQUIPA})});
     const j=await r.json();clearInterval(ti);
     if(!j.imagem){$("erro").textContent=j.erro||"Não foi possível fazer a prova.";go("s2");return}
-    $("imgDepois").src=j.imagem;$("imgAntes").src=foto;$("guardar").href=j.imagem;setX(50);go("s4");
+    if(!EQUIPA)marca("provou");$("imgDepois").src=j.imagem;$("imgAntes").src=foto;$("guardar").href=j.imagem;setX(50);go("s4");
   }catch(e){clearInterval(ti);$("erro").textContent="Sem ligação. Tenta outra vez.";go("s2")}
 };
 for(const id of ["camara","foto"])$(id).addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>provar(r.result);r.readAsDataURL(f);e.target.value=""});
